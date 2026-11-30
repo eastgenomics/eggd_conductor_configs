@@ -28,7 +28,7 @@
         "v3.2.1": "Temporary non-UMI config - see commit 647002b (release v3.2.1)",
         "v3.2.2": "Updated dias_single workflow to v2.16.0",
         "v3.2.3": "Updated dias_single workflow to v2.17.0 and provided inputs and new configs to existing app eggd_plot_variant_baf.",
-        "v3.2.4": "Update multiqc docker to 1.32"
+        "v3.2.4": "Update multiqc docker to v1.32"
     },
     "demultiplex": true,
     "demultiplex_config": {
