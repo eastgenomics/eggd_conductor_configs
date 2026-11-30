@@ -868,8 +868,8 @@
         },
         "multiqc_config_file": {
           "$dnanexus_link": {
-            "project": "project-J98FGv04XJP03gYz506Z27X9",
-            "id": "file-J9VfF784XJP9fJ9fXyK9P2gP"
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JG2ZbB8431P1X0xfP2fG9kG4"
           }
         },
         "samplesheet": {
