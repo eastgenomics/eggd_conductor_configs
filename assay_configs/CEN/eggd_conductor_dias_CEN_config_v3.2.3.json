@@ -26,7 +26,8 @@
         "v3.1.1": "Update eggd_MultiQC config to v1.3.2",
         "v3.2.0": "Updated dias_single to v2.15.0. Includes eggd_vcf_normaliser.",
         "v3.2.1": "Temporary non-UMI config - see commit 647002b (release v3.2.1)",
-        "v3.2.2": "Updated dias_single workflow to v2.16.0"
+        "v3.2.2": "Updated dias_single workflow to v2.16.0",
+        "v3.2.3": "Update  MultiQC docker to 1.32"
     },
     "demultiplex": true,
     "demultiplex_config": {
@@ -331,7 +332,7 @@
                 "multiqc_docker": {
                     "$dnanexus_link": {
                         "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-                        "id": "file-J08KZb04bX05K677bv83GY2q"
+                        "id": "file-J4v08vj4GPF4Fg2zjkpkKyY1"
                     }
                 },
                 "multiqc_config_file": {
