@@ -1,7 +1,7 @@
 {
   "name": "Config for Twist CGP Solid Cancer assay",
   "assay": "CGP",
-  "assay_code": "-10083|-10084",
+  "assay_code": "-10083|-10084|-10085|-10086",
   "version": "1.0.0",
   "details": "Includes sentieon-bwa, main Atlas workflow (small_variants), MSI + TMB workflow, eggd_generate_variant_workbook, eggd_fastqc and multiQC",
   "changelog": {
@@ -16,7 +16,7 @@
   "users": {
     "org-emee_1": "CONTRIBUTE"
   },
-  "subset_samplesheet": "-10083|-10084",
+  "subset_samplesheet": "-10083|-10084|-10085|-10086",
   "executables": {
     "app-GkKxy5j0qjZ42zxJ7Y07Y246": {
       "name": "Sentieon BWA-MEM and Sentieon De-duplication",
