@@ -34,6 +34,14 @@
         "genome_fastagz": {
           "$dnanexus_link": "file-Gb757784XGyY3FPvkPQ74K9z"
         },
+        "read_group_platform": "ILLUMINA",
+        "stream_inputs": true,
+        "output_format": "BAM",
+        "output_md5sum": false,
+        "mark_or_remove_duplicate": "mark_duplicate",
+        "extra_bwa_options": "-K 10000000",
+        "bwa_nonverbose": false,
+        "bam_compression": "1",
         "genomebwaindex_targz": {
           "$dnanexus_link": "file-Gb76f204XGybZ3J6F731xkBp"
         },
@@ -60,7 +68,8 @@
             "job": "analysis_1",
             "field": "mappings_bam"
           }
-        }
+        },
+        "mode": "add_chr"
       },
       "output_dirs": {
         "app-J96Bgk84y9xJJ5k2YFbgfbf0": "/OUT-FOLDER/APP-NAME"
@@ -286,7 +295,24 @@
             "job": "analysis_1",
             "field": "mappings_bam_bai"
           }
-        }
+        },
+        "stage-sentieon_tnbam.output_md5sum": false,
+        "stage-sentieon_tnbam.run_realign": false,
+        "stage-sentieon_tnbam.run_corealign": false,
+        "stage-sentieon_tnbam.ignore_decoy": true,
+        "stage-sentieon_tnbam.ML_THRESHOLD": "0.81",
+        "stage-sentieon_tnbam.tnscope_driver_options": "",
+        "stage-sentieon_tnbam.tnfilter_algo_options": "",
+        "stage-sentieon_tnbam.bam_compression": "1",
+        "stage-picard.run_CollectMultipleMetrics": true,
+        "stage-picard.run_CollectHsMetrics": true,
+        "stage-picard.run_CollectTargetedPcrMetrics": false,
+        "stage-picard.run_CollectRnaSeqMetrics": false,
+        "stage-athena.limit": -1,
+        "stage-athena.panel": true,
+        "stage-athena.summary_file": false,
+        "stage-eggd_vep.buffer_size": 500,
+        "stage-eggd_vep.normalise": true
       },
       "output_dirs": {
         "stage-sentieon_tnbam": "/OUT-FOLDER/STAGE-NAME",
@@ -371,7 +397,13 @@
           }
         },
         "stage-eggd_msipro_score.msi_threshold": 8,
-        "stage-eggd_msipro_score.sample_id": "INPUT-SAMPLE-NAME"
+        "stage-eggd_msipro_score.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-eggd_pyTMB.maf": 0.0001,
+        "stage-eggd_pyTMB.min_depth": 50,
+        "stage-eggd_pyTMB.min_alt_depth": 2,
+        "stage-eggd_pyTMB.min_mapquality": 50,
+        "stage-eggd_pyTMB.vcf_yaml": "tnhaplotyper2",
+        "stage-eggd_msipro_score.min_coverage": 20
       },
       "output_dirs": {
         "stage-eggd_pyTMB": "/OUT-FOLDER/STAGE-NAME",
@@ -711,7 +743,11 @@
             "field": "msi_tsv"
           }
         },
-        "stage-purple_plotter.genome_image": true
+        "stage-purple_plotter.genome_image": true,
+        "stage-purple.ploidy_cap_value": 2,
+        "stage-cnvkit_batch.drop_low_coverage": true,
+        "stage-cnvkit_batch.dropout_mask": true,
+        "stage-purple_plotter.locus": "all"
       },
       "output_dirs": {
         "stage-fgbio": "/OUT-FOLDER/STAGE-NAME",
@@ -735,7 +771,9 @@
         "priority": "high"
       },
       "inputs": {
-        "fastqs": "INPUT-R1-R2"
+        "fastqs": "INPUT-R1-R2",
+        "kmer_size": 7,
+        "nogroup": true
       },
       "output_dirs": {
         "app-J9kf6084BYg7QVKfKX262x7f": "/OUT-FOLDER/APP-NAME"
@@ -773,7 +811,19 @@
           "samplesheet": {
               "$dnanexus_link": "INPUT-SAMPLESHEET"
           },
-          "plots": true
+          "plots": true,
+          "bin_width": 0.2,
+          "min_af": 0.03,
+          "min_dp": 99,
+          "max_gnomad": 0.4,
+          "min_shared": 10,
+          "freemix_threshold": 0.15,
+          "non_unity_count": 10,
+          "n_shared_z": 2,
+          "include_non_pass": false,
+          "max_output": 0,
+          "force_refilter": false,
+          "verbose": false
       },
       "output_dirs": {
           "app-JFGGG484JPVZ8vv19pKfBqKK": "/OUT-FOLDER/APP-NAME"
@@ -805,7 +855,8 @@
         },
         "samplesheet": {
           "$dnanexus_link": "INPUT-SAMPLESHEET"
-        }
+        },
+        "depths": "250,500,1000"
       },
       "output_dirs": {
         "app-J6Q1VVQ4Pf3XgF2j1jz53qv9": "/OUT-FOLDER/APP-NAME"
@@ -902,7 +953,8 @@
             "id": "file-J2Gxb9j49q6yzjB933Xj36jB"
           }
         },
-        "sort_by": "CSQ_SYMBOL:True"
+        "sort_by": "CSQ_SYMBOL:True",
+        "acmg": 0
       },
       "output_dirs": {
         "app-J8kvz9Q40ZP1v2Q7KV7fy1qG": "/OUT-FOLDER/APP-NAME"
