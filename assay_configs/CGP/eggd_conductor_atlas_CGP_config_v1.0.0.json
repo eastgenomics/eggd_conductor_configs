@@ -147,7 +147,10 @@
           }
         },
         "stage-eggd_vep.config_file": {
-          "$dnanexus_link": "file-JF8Jkb04kjB49j5BvKKB93vj"
+          "$dnanexus_link": {
+              "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+              "id": "file-JGFGKPj4KJK3yv4JJj14Q05Q"
+          }
         },
         "stage-verifybamid.input_file": {
           "$dnanexus_link": {
