@@ -127,7 +127,7 @@
         "stage-eggd_vep.panel_bed": {
           "$dnanexus_link": {
             "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-            "id": "file-JFF0FB0431P3z0x5Y129vYk0"
+            "id": "file-JG5K99Q4G7bzz2P7v2BFy8qZ"
           }
         },
         "stage-vcf_normaliser.bcftools_options": "-m -any --keep-sum AD",
@@ -224,7 +224,7 @@
         "stage-athena.exons_file": {
           "$dnanexus_link": {
             "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-            "id": "file-JFF0VV0431PJBqf1VF7z5287"
+            "id": "file-JG5KJ584005P4q8kVxZbJGb9"
           }
         },
         "stage-athena.summary": true,
@@ -232,7 +232,7 @@
         "stage-athena.panel_bed": {
           "$dnanexus_link": {
             "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-            "id": "file-JFF0FB0431P3z0x5Y129vYk0"
+            "id": "file-JG5K8KQ4Q5JkYj5XK2555gY5"
           }
         },
         "stage-athena.per_chromosome_coverage": true,
