@@ -16,7 +16,7 @@
     "users": {
         "org-emee_1": "CONTRIBUTE"
     },
-    "subset_samplesheet": "-48484|-48485",
+    "subset_samplesheet": "-48484-|-48485-",
     "executables": {
         "app-J9kf6084BYg7QVKfKX262x7f": {
             "name": "eggd_fastqc/v1.2.1",
