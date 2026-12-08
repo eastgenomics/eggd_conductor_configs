@@ -1,0 +1,73 @@
+{
+    "name": "Config for ctDNA pipeline",
+    "assay": "ctDNA",
+    "assay_code": "-48484-|-48485-",
+    "version": "1.0.0",
+    "details": "Automation of ctDNA sample processing",
+    "changelog": {
+        "v1.0.0": "Initial working version"
+    },
+    "demultiplex": true,
+    "demultiplex_config": {
+        "app_id": "app-J1VFP0Q4VpfGKKG1V7XgYXQ5",
+        "additional_args": "--strict-mode true",
+        "instance_type": "mem2_ssd1_v2_x32"
+    },
+    "users": {
+        "org-emee_1": "CONTRIBUTE"
+    },
+    "subset_samplesheet": "-48484-|-48485-",
+    "executables": {
+        "app-J9kf6084BYg7QVKfKX262x7f": {
+            "name": "eggd_fastqc/v1.2.1",
+            "details": "Takes all fastqs of all samples, starts one job which runs fastqc in sub jobs for each fastq",
+            "url": "https://github.com/eastgenomics/eggd_fastqc",
+            "analysis": "analysis_1",
+            "per_sample": true,
+            "process_fastqs": true,
+            "inputs": {
+                "fastqs": "INPUT-R1-R2"
+            },
+            "output_dirs": {
+                "app-J9kf6084BYg7QVKfKX262x7f": "/OUT-FOLDER/APP-NAME"
+            }
+        },
+        "app-J24Ffv8469JKgKQ88bX2kYF2": {
+            "name": "eggd_MultiQC/v3.2.0",
+            "details": "MultiQC app to generate aggregated run level QC report",
+            "url": "https://github.com/eastgenomics/eggd_multiqc",
+            "analysis": "analysis_2",
+            "per_sample": false,
+            "process_fastqs": false,
+            "depends_on": [
+                "analysis_1"
+            ],
+            "extra_args": {
+                "systemRequirements": {
+                    "*": {
+                        "instanceType": "mem2_ssd1_v2_x8"
+                    }
+                }
+            },
+            "inputs": {
+                "project_for_multiqc": "INPUT-dx_project_name",
+                "primary_workflow_output": "INPUT-parent_out_dir",
+                "multiqc_docker": {
+                    "$dnanexus_link": {
+                        "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+                        "id": "file-J4v08vj4GPF4Fg2zjkpkKyY1"
+                    }
+                },
+                "multiqc_config_file": {
+                    "$dnanexus_link": {
+                        "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+                        "id": "file-J6G584Q46896gz0BXY2g0xv2"
+                    }
+                }
+            },
+            "output_dirs": {
+                "app-J24Ffv8469JKgKQ88bX2kYF2": "/OUT-FOLDER/APP-NAME"
+            }
+        }
+    }
+}
