@@ -238,7 +238,10 @@
         },
         "stage-athena.snps": [
           {
-            "$dnanexus_link": "file-FyZfyqQ41zg5FjK2GykYfKq8"
+            "$dnanexus_link": {
+              "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+              "id": "file-FyZfyqQ41zg5FjK2GykYfKq8"
+            }
           }
         ],
         "stage-athena.thresholds": "100, 250, 500, 1000, 1500",
