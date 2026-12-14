@@ -32,7 +32,10 @@
         "reads_fastqgzs": "INPUT-R1",
         "reads2_fastqgzs": "INPUT-R2",
         "genome_fastagz": {
-          "$dnanexus_link": "file-Gb757784XGyY3FPvkPQ74K9z"
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb757784XGyY3FPvkPQ74K9z"
+          }
         },
         "read_group_platform": "ILLUMINA",
         "stream_inputs": true,
@@ -43,7 +46,10 @@
         "bwa_nonverbose": false,
         "bam_compression": "1",
         "genomebwaindex_targz": {
-          "$dnanexus_link": "file-Gb76f204XGybZ3J6F731xkBp"
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb76f204XGybZ3J6F731xkBp"
+          }
         },
         "sample": "INPUT-SAMPLE-NAME",
         "output_metrics": true
