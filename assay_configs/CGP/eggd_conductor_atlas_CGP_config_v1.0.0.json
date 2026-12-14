@@ -122,7 +122,10 @@
           }
         },
         "stage-sentieon_tnbam.genome_fastagz": {
-          "$dnanexus_link": "file-Gb757784XGyY3FPvkPQ74K9z"
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb757784XGyY3FPvkPQ74K9z"
+          }
         },
         "stage-sentieon_tnbam.gatk_resource_bundle": {
           "$dnanexus_link": {
