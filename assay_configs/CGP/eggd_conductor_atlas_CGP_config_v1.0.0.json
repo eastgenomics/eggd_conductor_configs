@@ -1,0 +1,979 @@
+{
+  "name": "Config for Twist CGP Solid Cancer assay",
+  "assay": "CGP",
+  "assay_code": "-10083|-10084|-10085|-10086",
+  "version": "1.0.0",
+  "details": "Includes sentieon-bwa, main Atlas workflow (small_variants), MSI + TMB workflow, eggd_generate_variant_workbook, eggd_fastqc and multiQC",
+  "changelog": {
+    "v1.0.0": "Initial working version"
+  },
+  "demultiplex": true,
+  "demultiplex_config": {
+    "app_id": "app-J1VFP0Q4VpfGKKG1V7XgYXQ5",
+    "additional_args": "--strict-mode true",
+    "instance_type": "mem2_ssd1_v2_x48"
+  },
+  "users": {
+    "org-emee_1": "CONTRIBUTE"
+  },
+  "subset_samplesheet": "-10083|-10084|-10085|-10086",
+  "executables": {
+    "app-GkKxy5j0qjZ42zxJ7Y07Y246": {
+      "name": "Sentieon BWA-MEM and Sentieon De-duplication",
+      "details": "Performs alignment and deduplication using Sentieon to create a sorted and deduplicated BAM file from FASTQ file(s)",
+      "url": "https://platform.dnanexus.com/panx/tool/app/sentieon-bwa",
+      "analysis": "analysis_1",
+      "per_sample": true,
+      "process_fastqs": true,
+      "extra_args": {
+        "priority": "high"
+      },
+      "inputs": {
+        "reads_fastqgzs": "INPUT-R1",
+        "reads2_fastqgzs": "INPUT-R2",
+        "genome_fastagz": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb757784XGyY3FPvkPQ74K9z"
+          }
+        },
+        "read_group_platform": "ILLUMINA",
+        "stream_inputs": true,
+        "output_format": "BAM",
+        "output_md5sum": false,
+        "mark_or_remove_duplicate": "mark_duplicate",
+        "extra_bwa_options": "-K 10000000",
+        "bwa_nonverbose": false,
+        "bam_compression": "1",
+        "genomebwaindex_targz": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb76f204XGybZ3J6F731xkBp"
+          }
+        },
+        "sample": "INPUT-SAMPLE-NAME",
+        "output_metrics": true
+      },
+      "output_dirs": {
+        "app-GkKxy5j0qjZ42zxJ7Y07Y246": "/OUT-FOLDER/APP-NAME"
+      }
+    },
+    "app-J96Bgk84y9xJJ5k2YFbgfbf0": {
+      "name": "eggd_chr_prefix",
+      "details": "Adds chr prefix to BAM files",
+      "url": "https://github.com/eastgenomics/eggd_chr_prefix",
+      "analysis": "analysis_2",
+      "per_sample": true,
+      "process_fastqs": false,
+      "extra_args": {
+        "priority": "high"
+      },
+      "inputs": {
+        "input_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "mode": "add_chr"
+      },
+      "output_dirs": {
+        "app-J96Bgk84y9xJJ5k2YFbgfbf0": "/OUT-FOLDER/APP-NAME"
+      },
+      "depends_on": ["analysis_1"]
+    },
+    "workflow-J9F1x48431P45VJjYp4Vf0zv": {
+      "name": "atlas_main_workflow_GRCh38_v1.0.0",
+      "details": "Main atlas workflow for alignment and variant calling",
+      "url": "https://github.com/eastgenomics/eggd_atlas_main_workflow",
+      "analysis": "analysis_3",
+      "per_sample": true,
+      "process_fastqs": false,
+      "extra_args": {
+        "stageSystemRequirements": {
+          "stage-verifybamid": {
+            "*": {
+              "instanceType": "mem1_ssd2_v2_x2"
+            }
+          },
+          "stage-picard": {
+            "*": {
+              "instanceType": "mem1_ssd2_v2_x4"
+            }
+          },
+          "stage-flagstat": {
+            "*": {
+              "instanceType": "mem1_ssd2_v2_x2"
+            }
+          },
+          "stage-mosdepth": {
+            "*": {
+              "instanceType": "mem1_ssd2_v2_x4"
+            }
+          }
+        },
+        "priority": "high"
+      },
+      "inputs": {
+        "stage-sentieon_tnbam.mappings_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "stage-sentieon_tnbam.genome_fastagz": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb757784XGyY3FPvkPQ74K9z"
+          }
+        },
+        "stage-sentieon_tnbam.gatk_resource_bundle": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JFG8y40432pF8X6zx9z10zV1"
+          }
+        },
+        "stage-sentieon_tnbam.panel_of_normal_vcfgz": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JF8PPJ04kB7B3y422qkjZKjP"
+          }
+        },
+        "stage-sentieon_tnbam.tnscope_algo_options": "--call_pon_sites",
+        "stage-sentieon_tnbam.run_bqsr": true,
+        "stage-sentieon_tnbam.somatic_algo": "TNhaplotyper2",
+        "stage-eggd_vep.panel_bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JG5K99Q4G7bzz2P7v2BFy8qZ"
+          }
+        },
+        "stage-vcf_normaliser.bcftools_options": "-m -any --keep-sum AD",
+        "stage-vcf_normaliser.fasta_tar": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb772VQ4XGyzQ0Zk615XbZ0X"
+          }
+        },
+        "stage-eggd_vep.config_file": {
+          "$dnanexus_link": {
+              "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+              "id": "file-JGFGKPj4KJK3yv4JJj14Q05Q"
+          }
+        },
+        "stage-verifybamid.input_file": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "stage-verifybamid.input_file_index": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam_bai"
+          }
+        },
+        "stage-verifybamid.vcf_file": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-G7YKFZj4kj47GxgQ2bKGYV1g"
+          }
+        },
+        "stage-picard.sorted_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "stage-picard.run_CollectVariantCallingMetrics": true,
+        "stage-picard.bedfile": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8kGqP846fy4KPPx9Zfb4VgK"
+          }
+        },
+        "stage-picard.fasta_index": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb772VQ4XGyzQ0Zk615XbZ0X"
+          }
+        },
+        "stage-picard.dbsnp_vcf": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-GyfBYg8433GkZg7X1B23qFfj"
+          }
+        },
+        "stage-picard.stringency": "silent",
+        "stage-mosdepth.qual_flags": true,
+        "stage-mosdepth.mosdepth_docker": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-GbJXzq04pgpY6FX22Qvk9F9x"
+          }
+        },
+        "stage-mosdepth.alignment_file": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "stage-mosdepth.alignment_index": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam_bai"
+          }
+        },
+        "stage-flagstat.input_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "stage-flagstat.input_bam_index": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam_bai"
+          }
+        },
+        "stage-athena.snps": [
+          {
+            "$dnanexus_link": {
+              "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+              "id": "file-FyZfyqQ41zg5FjK2GykYfKq8"
+            }
+          }
+        ],
+        "stage-athena.thresholds": "100, 250, 500, 1000, 1500",
+        "stage-athena.exons_file": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JG5KJ584005P4q8kVxZbJGb9"
+          }
+        },
+        "stage-athena.summary": true,
+        "stage-athena.cutoff_threshold": 250,
+        "stage-athena.panel_bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JG5K8KQ4Q5JkYj5XK2555gY5"
+          }
+        },
+        "stage-athena.per_chromosome_coverage": true,
+        "stage-sompy.truth_vcf": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8ZggQ847y65179f13yjXGg9"
+          }
+        },
+        "stage-sompy.panel_bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JFF0FB0431P3z0x5Y129vYk0"
+          }
+        },
+        "stage-sompy.truth_high_confidence_bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8ZfgQj47y67QXpyKK1F2gKb"
+          }
+        },
+        "stage-sompy.pkrusche_happy_docker": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J71FPJ84yY5Yj4198Kyx6Q85"
+          }
+        },
+        "stage-sompy.reference_file": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-GjPxXq84qv8xz3ZV1jFq6z3g"
+          }
+        },
+        "stage-sompy.reference_index_file": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-GjPxp3Q4qv8Vk76xFVjfyPgJ"
+          }
+        },
+        "stage-sompy.query_vcf_string": "-[0-9]+Q[0-9]+-",
+        "stage-sex_check.male_threshold": 3.8,
+        "stage-sex_check.female_threshold": 4.5,
+        "stage-sex_check.input_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "stage-sex_check.index_file": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam_bai"
+          }
+        },
+        "stage-sentieon_tnbam.output_md5sum": false,
+        "stage-sentieon_tnbam.run_realign": false,
+        "stage-sentieon_tnbam.run_corealign": false,
+        "stage-sentieon_tnbam.ignore_decoy": true,
+        "stage-sentieon_tnbam.ML_THRESHOLD": "0.81",
+        "stage-sentieon_tnbam.tnscope_driver_options": "",
+        "stage-sentieon_tnbam.tnfilter_algo_options": "",
+        "stage-sentieon_tnbam.bam_compression": "1",
+        "stage-picard.run_CollectMultipleMetrics": true,
+        "stage-picard.run_CollectHsMetrics": true,
+        "stage-picard.run_CollectTargetedPcrMetrics": false,
+        "stage-picard.run_CollectRnaSeqMetrics": false,
+        "stage-athena.limit": -1,
+        "stage-athena.panel": true,
+        "stage-athena.summary_file": false,
+        "stage-eggd_vep.buffer_size": 500,
+        "stage-eggd_vep.normalise": true
+      },
+      "output_dirs": {
+        "stage-sentieon_tnbam": "/OUT-FOLDER/STAGE-NAME",
+        "stage-eggd_vep": "/OUT-FOLDER/STAGE-NAME",
+        "stage-verifybamid": "/OUT-FOLDER/STAGE-NAME",
+        "stage-picard": "/OUT-FOLDER/STAGE-NAME",
+        "stage-flagstat": "/OUT-FOLDER/STAGE-NAME",
+        "stage-mosdepth": "/OUT-FOLDER/STAGE-NAME",
+        "stage-athena": "/OUT-FOLDER/STAGE-NAME",
+        "stage-sompy": "/OUT-FOLDER/STAGE-NAME",
+        "stage-sex_check": "/OUT-FOLDER/STAGE-NAME",
+        "stage-vcf_normaliser": "/OUT-FOLDER/STAGE-NAME"
+      }
+    },
+    "workflow-JFyj2F04G48qKF1YFZ2VXy2f": {
+      "name": "msi_tmb_workflow_v1.2.0",
+      "details": "MSI + TMB atlas workflow",
+      "url": "https://github.com/eastgenomics/eggd_msi_tmb_workflow",
+      "analysis": "analysis_4",
+      "depends_on": ["analysis_2", "analysis_3"],
+      "per_sample": true,
+      "process_fastqs": false,
+      "extra_args": {
+        "priority": "high"
+      },
+      "inputs": {
+        "stage-eggd_pyTMB.bam": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam"
+          }
+        },
+        "stage-eggd_pyTMB.bam_bai": {
+          "$dnanexus_link": {
+            "job": "analysis_1",
+            "field": "mappings_bam_bai"
+          }
+        },
+        "stage-eggd_pyTMB.vcf": {
+          "$dnanexus_link": {
+            "analysis": "analysis_3",
+            "stage": "stage-eggd_vep",
+            "field": "annotated_vcf"
+          }
+        },
+        "stage-eggd_pyTMB.gtf": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8kGFb846QQGxq933Q2VP41f"
+          }
+        },
+        "stage-eggd_pyTMB.bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JFF0FB0431P3z0x5Y129vYk0"
+          }
+        },
+        "stage-eggd_pyTMB.min_coverage": 250,
+        "stage-eggd_pyTMB.vaf": 0.1,
+        "stage-eggd_msipro_score.tumour_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bam"
+          }
+        },
+        "stage-eggd_msipro_score.tumour_bai": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bai"
+          }
+        },
+        "stage-eggd_msipro_score.baseline_tar": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JFPY86j4Q6QFvv5JFvpK15b9"
+          }
+        },
+        "stage-eggd_msipro_score.msisensor_pro": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8J0xg04gPFjVPXJGJ9GB7GQ"
+          }
+        },
+        "stage-eggd_msipro_score.msi_threshold": 8,
+        "stage-eggd_msipro_score.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-eggd_pyTMB.maf": 0.0001,
+        "stage-eggd_pyTMB.min_depth": 50,
+        "stage-eggd_pyTMB.min_alt_depth": 2,
+        "stage-eggd_pyTMB.min_mapquality": 50,
+        "stage-eggd_pyTMB.vcf_yaml": "tnhaplotyper2",
+        "stage-eggd_msipro_score.min_coverage": 20
+      },
+      "output_dirs": {
+        "stage-eggd_pyTMB": "/OUT-FOLDER/STAGE-NAME",
+        "stage-eggd_msipro_score": "/OUT-FOLDER/STAGE-NAME",
+        "stage-eggd_msi_tmb_combiner": "/OUT-FOLDER/STAGE-NAME"
+      }
+    },
+    "workflow-JG05KX04G48vQ2jyqGVygfX1": {
+      "name": "atlas_cnv_workflow_v1.2.0",
+      "details": "Somatic CNV workflow for Atlas",
+      "url": "https://github.com/eastgenomics/eggd_atlas_cnv_workflow",
+      "analysis": "analysis_5",
+      "depends_on": [
+        "analysis_2", "analysis_4"
+      ],
+      "per_sample": true,
+      "process_fastqs": false,
+      "extra_args": {
+        "priority": "high"
+      },
+      "inputs": {
+        "stage-fgbio.bam": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bam"
+          }
+        },
+        "stage-fgbio.output_prefix": "INPUT-SAMPLE-NAME",
+        "stage-fgbio.fgbio_version": "4.1.1",
+        "stage-fgbio.fgbio_docker": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JFp7fG0453KjK25zPx1bYF8J"
+          }
+          },
+        "stage-fgbio.reference_fasta": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb73P8Q4XGyX9QZ0g9qp61xV"
+          }
+        },
+        "stage-fgbio.reference_fai": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb735V84XGyYkXYPqGqgz14j"
+          }
+        },
+        "stage-fgbio.reference_gzi": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb735Vj4XGyj2ZPbzjfYxZxX"
+          }
+        },
+        "stage-amber.tumour_bam": {
+          "$dnanexus_link": {
+            "stage": "stage-fgbio",
+            "outputField": "clipped_bam"
+          }
+        },
+        "stage-amber.tumour_bai": {
+          "$dnanexus_link": {
+            "stage": "stage-fgbio",
+            "outputField": "clipped_bai"
+          }
+        },
+        "stage-amber.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-amber.amber_jar": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J9936z04p12z3FYjFYb448pP"
+          }
+        },
+        "stage-amber.germline_sites": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J88xxvQ4QyV82JKY5PkqXGbv"
+          }
+        },
+        "stage-cobalt.tumour_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bam"
+          }
+        },
+        "stage-cobalt.tumour_bai": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bai"
+          }
+        },
+        "stage-cobalt.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-cobalt.cobalt_jar": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J893p9Q470j4zY3zzpVBjP11"
+          }
+        },
+        "stage-cobalt.norm_file": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JFv3QYj433GkYzp9zfGKkGpY"
+          }
+        },
+        "stage-cobalt.diploid_regions": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J88xxvQ4QyV7vyPx294b4Z23"
+          }
+        },
+        "stage-cobalt.gc_profile": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J88xxvQ4QyVPb8K6VFqX1FKB"
+          }
+        },
+        "stage-sage.tumour_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bam"
+          }
+        },
+        "stage-sage.tumour_bai": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bai"
+          }
+        },
+        "stage-sage.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-sage.sage_jar": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8F1bFj4gPFvK81Z330Yfk3j"
+          }
+        },
+        "stage-sage.ref_fasta": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb73P8Q4XGyX9QZ0g9qp61xV"
+          }
+        },
+        "stage-sage.hotspots_vcf": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8F1kQQ4gPFbZQZ1BG7KY62z"
+          }
+        },
+        "stage-sage.hotspots_tbi": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8F1kV04gPFz7kZ45XfQPp4K"
+          }
+        },
+        "stage-sage.panel_bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8F1kv84gPFfQKqYbZVYQqv8"
+          }
+        },
+        "stage-sage.hc_bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8F1kVj4gPFkBK29yj6P4BgQ"
+          }
+        },
+        "stage-sage.pon_file": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J8F1kX84gPFpJ2kvz13KJ5kP"
+          }
+        },
+        "stage-sage.ensembl_data": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J892FbQ493ZPf7pZzpjX05P6"
+          }
+        },
+        "stage-purple.amber_tar": {
+          "$dnanexus_link": {
+            "stage": "stage-amber",
+            "outputField": "amber_tar"
+          }
+        },
+        "stage-purple.cobalt_tar": {
+          "$dnanexus_link": {
+            "stage": "stage-cobalt",
+            "outputField": "cobalt_tar"
+          }
+        },
+        "stage-purple.somatic_vcf": {
+          "$dnanexus_link": {
+            "stage": "stage-sage",
+            "outputField": "somatic_vcf"
+          }
+        },
+        "stage-purple.somatic_vcf_tbi": {
+          "$dnanexus_link": {
+            "stage": "stage-sage",
+            "outputField": "somatic_vcf_tbi"
+          }
+        },
+        "stage-purple.purple_jar": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J893gpQ470jJPF18gjJ1zg7Y"
+          }
+        },
+        "stage-purple.gc_profile": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J88xxvQ4QyVPb8K6VFqX1FKB"
+          }
+        },
+        "stage-purple.target_regions_bed": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JBp3vx8433GQbP2bJY9J9X7V"
+          }
+        },
+        "stage-purple.ref_fasta": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb73P8Q4XGyX9QZ0g9qp61xV"
+          }
+        },
+        "stage-purple.ref_fai": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-Gb735V84XGyYkXYPqGqgz14j"
+          }
+        },
+        "stage-purple.ensembl_data": {
+          "$dnanexus_link": {  
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J892FbQ493ZPf7pZzpjX05P6"
+          }
+        },
+        "stage-purple.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-purple.ploidy_cap_purity_threshold": 0.35,
+        "stage-cnvkit_batch.tumour_bam": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bam"
+          }
+        },
+        "stage-cnvkit_batch.tumour_bai": {
+          "$dnanexus_link": {
+            "job": "analysis_2",
+            "field": "output_bai"
+          }
+        },
+        "stage-cnvkit_batch.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-cnvkit_batch.cn_reference": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JFP3fzQ455KjXVZ23JgX1gF2"
+          }
+        },
+        "stage-cnvkit_batch.baits": {
+          "$dnanexus_link": {  
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JBxvjg8433GxJf9Xypj5qyXf"
+          }
+        },
+        "stage-cnvkit_batch.diploid_parx_genome": "grch38",
+        "stage-cnv_chr_strip.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-cnv_chr_strip.cnvkit_cnr": {
+          "$dnanexus_link": {
+            "stage": "stage-cnvkit_batch",
+            "outputField": "copy_ratios"
+          }
+        },
+        "stage-cnv_chr_strip.cnvkit_cns": {
+          "$dnanexus_link": {
+            "stage": "stage-cnvkit_batch",
+            "outputField": "segments"
+          }
+        },
+        "stage-cnv_chr_strip.cnvkit_call_cns": {
+          "$dnanexus_link": {
+            "stage": "stage-cnvkit_batch",
+            "outputField": "call_segments"
+          }
+        },
+        "stage-cnv_chr_strip.cnvkit_genemetrics": {
+          "$dnanexus_link": {
+            "stage": "stage-cnvkit_batch",
+            "outputField": "genemetrics"
+          }
+        },
+        "stage-cnv_chr_strip.purple_cnv_somatic": {
+          "$dnanexus_link": {
+            "stage": "stage-purple",
+            "outputField": "cnv_somatic_tsv"
+          }
+        },
+        "stage-cnv_chr_strip.purple_cnv_gene": {
+          "$dnanexus_link": {
+            "stage": "stage-purple",
+            "outputField": "cnv_gene_tsv"
+          }
+        },
+        "stage-purple_plotter.sample_id": "INPUT-SAMPLE-NAME",
+        "stage-purple_plotter.purple_tar": {
+          "$dnanexus_link": {
+            "stage": "stage-purple",
+            "outputField": "purple_tar"
+          }
+        },
+        "stage-purple_plotter.qc_report": {
+          "$dnanexus_link": {
+            "stage": "stage-purple",
+            "outputField": "purity_tsv"
+          }
+        },
+        "stage-purple_plotter.cnvkit_cnr": {
+          "$dnanexus_link": {
+            "stage": "stage-cnvkit_batch",
+            "outputField": "copy_ratios"
+          }
+        },
+        "stage-purple_plotter.cnvkit_call_cns": {
+          "$dnanexus_link": {
+            "stage": "stage-cnvkit_batch",
+            "outputField": "call_segments"
+          }
+        },
+        "stage-purple_plotter.cnvkit_genemetrics": {
+          "$dnanexus_link": {
+            "stage": "stage-cnvkit_batch",
+            "outputField": "genemetrics"
+          }
+        },
+        "stage-purple_plotter.msi_report": {
+          "$dnanexus_link": {
+            "analysis": "analysis_4",
+            "stage": "stage-eggd_msipro_score",
+            "field": "msi_tsv"
+          }
+        },
+        "stage-purple_plotter.genome_image": true,
+        "stage-purple.ploidy_cap_value": 2,
+        "stage-cnvkit_batch.drop_low_coverage": true,
+        "stage-cnvkit_batch.dropout_mask": true,
+        "stage-purple_plotter.locus": "all"
+      },
+      "output_dirs": {
+        "stage-fgbio": "/OUT-FOLDER/STAGE-NAME",
+        "stage-amber": "/OUT-FOLDER/STAGE-NAME",
+        "stage-cobalt": "/OUT-FOLDER/STAGE-NAME",
+        "stage-sage": "/OUT-FOLDER/STAGE-NAME",
+        "stage-purple": "/OUT-FOLDER/STAGE-NAME",
+        "stage-cnvkit_batch": "/OUT-FOLDER/STAGE-NAME",
+        "stage-cnv_chr_strip": "/OUT-FOLDER/STAGE-NAME",
+        "stage-purple_plotter": "/OUT-FOLDER/STAGE-NAME"
+      }
+    },
+    "app-J9kf6084BYg7QVKfKX262x7f": {
+      "name": "eggd_fastqc",
+      "details": "Takes all fastqs of all samples, starts one job which runs fastqc in sub jobs for each fastq",
+      "url": "https://github.com/eastgenomics/eggd_fastqc",
+      "analysis": "analysis_6",
+      "per_sample": false,
+      "process_fastqs": true,
+      "extra_args": {
+        "priority": "high"
+      },
+      "inputs": {
+        "fastqs": "INPUT-R1-R2",
+        "kmer_size": 7,
+        "nogroup": true
+      },
+      "output_dirs": {
+        "app-J9kf6084BYg7QVKfKX262x7f": "/OUT-FOLDER/APP-NAME"
+      }
+    },
+    "app-JFGGG484JPVZ8vv19pKfBqKK": {
+      "name": "eggd_contamination-screen",
+      "details": "eggd_contamination-screen",
+      "url": "https://github.com/eastgenomics/eggd_contamination-screen",
+      "analysis": "analysis_7",
+      "per_sample": false,
+      "process_fastqs": false,
+      "depends_on": [
+          "analysis_3"
+      ],
+      "inputs_filter": {
+          "vcfs": ["^(?!.*-[0-9]+Q[0-9]+-)"],
+          "verifybamid": ["^(?!.*-[0-9]+Q[0-9]+-)"]
+      },
+      "inputs": {
+          "vcfs": {
+              "$dnanexus_link": {
+                  "analysis": "analysis_3",
+                  "stage": "stage-eggd_vep",
+                  "field": "annotated_vcf"
+              }
+          },
+          "verifybamid": {
+              "$dnanexus_link": {
+                  "analysis": "analysis_3",
+                  "stage": "stage-verifybamid",
+                  "field": "verifybamid_out"
+              }
+          },
+          "samplesheet": {
+              "$dnanexus_link": "INPUT-SAMPLESHEET"
+          },
+          "plots": true,
+          "bin_width": 0.2,
+          "min_af": 0.03,
+          "min_dp": 99,
+          "max_gnomad": 0.4,
+          "min_shared": 10,
+          "freemix_threshold": 0.15,
+          "non_unity_count": 10,
+          "n_shared_z": 2,
+          "include_non_pass": false,
+          "max_output": 0,
+          "force_refilter": false,
+          "verbose": false
+      },
+      "output_dirs": {
+          "app-JFGGG484JPVZ8vv19pKfBqKK": "/OUT-FOLDER/APP-NAME"
+      }
+    },
+    "app-J6Q1VVQ4Pf3XgF2j1jz53qv9": {
+      "name": "MultiQC",
+      "details": "MultiQC app to generate aggregated run level QC report",
+      "url": "https://github.com/eastgenomics/eggd_multiqc",
+      "analysis": "analysis_8",
+      "per_sample": false,
+      "process_fastqs": false,
+      "depends_on": ["analysis_1", "analysis_2", "analysis_3", "analysis_5", "analysis_6"],
+      "extra_args": {
+        "priority": "high"
+      },
+      "inputs": {
+        "project_for_multiqc": "INPUT-dx_project_name",
+        "primary_workflow_output": "INPUT-parent_out_dir",
+        "calc_custom_coverage": true,
+        "multiqc_docker": {
+          "$dnanexus_link": "file-J4v08vj4GPF4Fg2zjkpkKyY1"
+        },
+        "multiqc_config_file": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JG2ZbB8431P1X0xfP2fG9kG4"
+          }
+        },
+        "samplesheet": {
+          "$dnanexus_link": "INPUT-SAMPLESHEET"
+        },
+        "depths": "250,500,1000"
+      },
+      "output_dirs": {
+        "app-J6Q1VVQ4Pf3XgF2j1jz53qv9": "/OUT-FOLDER/APP-NAME"
+      }
+    },
+    "app-J8kvz9Q40ZP1v2Q7KV7fy1qG": {
+      "name": "eggd_generate_variant_workbook",
+      "details": "Generates a variant workbook from the VCF output of the atlas workflows",
+      "url": "https://github.com/eastgenomics/eggd_generate_variant_workbook",
+      "analysis": "analysis_9",
+      "per_sample": true,
+      "process_fastqs": false,
+      "depends_on": [
+        "analysis_3",
+        "analysis_4",
+        "analysis_5"
+      ],
+      "extra_args": {
+        "priority": "high"
+      },
+      "inputs": {
+        "vcfs": {
+          "$dnanexus_link": {
+            "analysis": "analysis_3",
+            "stage": "stage-eggd_vep",
+            "field": "annotated_vcf"
+          }
+        },
+        "additional_files": [
+          {
+          "$dnanexus_link": {
+            "analysis": "analysis_4",
+            "stage": "stage-eggd_msi_tmb_combiner",
+            "field": "msi_tmb_combined_file"
+          }},
+          {
+            "$dnanexus_link": {
+              "analysis": "analysis_5",
+              "stage": "stage-cnv_chr_strip",
+              "field": "cnvkit_call_cns_nochr"
+            }
+          },
+          {
+          "$dnanexus_link": {
+            "analysis": "analysis_5",
+            "stage": "stage-cnv_chr_strip",
+            "field": "cnvkit_genemetrics_nochr"
+          }}
+        ],
+        "images": [
+          {
+            "$dnanexus_link": {
+              "analysis": "analysis_5",
+              "stage": "stage-cnvkit_batch",
+              "field": "scatter_png"
+            }
+          },
+          {
+            "$dnanexus_link": {
+              "analysis": "analysis_5",
+              "stage": "stage-purple_plotter",
+              "field": "genome_png"
+            }
+          }
+        ],
+        "image_sizes": "856:675 1600:793",
+        "image_sheet_names": "plot_cnv_targeted plot_cnv_global",
+        "additional_sheet_names":"msi_tmb cnv_global cnv_targeted",
+        "join_columns": "gene_c=CSQ_SYMBOL,:,DNA",
+        "include_columns": "CSQ_SYMBOL CSQ_Consequence CSQ_Feature DNA CSQ_HGVSp_OneLetter Protein AF rawChange gene_c CHROM POS REF ALT CSQ_EXON FILTER QUAL DP CSQ_INTRON CSQ_IMPACT CSQ_REVEL CSQ_gnomADe_AF CSQ_gnomADg_AF CSQ_Existing_variation CSQ_ClinVar CSQ_ClinVar_CLNSIG CSQ_ClinVar_CLNDN CSQ_ClinVar_CLNSIGCONF CSQ_SpliceAI_pred_DS_AG CSQ_SpliceAI_pred_DS_AL CSQ_SpliceAI_pred_DS_DG CSQ_SpliceAI_pred_DS_DL CSQ_SpliceAI_pred_DP_AG CSQ_SpliceAI_pred_DP_AL CSQ_SpliceAI_pred_DP_DG CSQ_SpliceAI_pred_DP_DL",
+        "reorder_columns": "CSQ_SYMBOL CSQ_Consequence CSQ_Feature DNA CSQ_HGVSp_OneLetter AF Classification Comment Protein rawChange gene_c CHROM POS REF ALT CSQ_EXON FILTER QUAL DP CSQ_INTRON CSQ_IMPACT CSQ_REVEL CSQ_gnomADe_AF CSQ_gnomADg_AF CSQ_Existing_variation CSQ_ClinVar CSQ_ClinVar_CLNSIG CSQ_ClinVar_CLNDN CSQ_ClinVar_CLNSIGCONF CSQ_SpliceAI_pred_DS_AG CSQ_SpliceAI_pred_DS_AL CSQ_SpliceAI_pred_DS_DG CSQ_SpliceAI_pred_DS_DL CSQ_SpliceAI_pred_DP_AG CSQ_SpliceAI_pred_DP_AL CSQ_SpliceAI_pred_DP_DG CSQ_SpliceAI_pred_DP_DL",
+        "rename_columns": "CSQ_Feature=Transcript DP=Read_Depth AF=VAF CSQ_INTRON=INTRON CSQ_Existing_variation=dbSNP CSQ_HGVSp_OneLetter=Protein_1letter Protein=Protein_3letter gene_c=gene_symbol:c.",
+        "filter": "bcftools filter -e 'CSQ_IncludeVariant_IncludeList!~\"INCLUDE\" & CSQ_SVIG_SVIG!~\"SVIG\" & CSQ_retained_region!=\"MSH6_c3261\" & (CSQ_retained_region!=\"MET_ex14_skip\" | CSQ_gnomADe_AF >= 0.01 | CSQ_gnomADg_AF >= 0.01) & (CSQ_gnomADe_AF > 0.01 | CSQ_gnomADg_AF > 0.01 | FORMAT/AF < 0.05 | CSQ_CGP_POPAF_AF > 0.5 | (CSQ_CGP_5BP!~\"CGP_5BP\" & CSQ_Consequence!~\"splice_region_variant\") | CSQ_Consequence==\"intron_variant&non_coding_transcript_variant\" | CSQ_Consequence==\"non_coding_transcript_exon_variant\" | CSQ_Consequence==\"3_prime_UTR_variant\" | CSQ_Consequence==\"5_prime_UTR_variant\" | CSQ_Consequence==\"downstream_gene_variant\" | CSQ_Consequence==\"intron_variant\" | CSQ_Consequence==\"synonymous_variant\" | (CSQ_SYMBOL!=\"TERT\" & CSQ_Consequence==\"upstream_gene_variant\"))'",
+        "keep_filtered": true,
+        "keep_tmp": false,
+        "add_samplename_column": false,
+        "add_allele_origin_column": false,
+        "add_interpreted_column": false,
+        "add_mnv_column": false,
+        "add_reported_column": false,
+        "add_comment_column": true,
+        "add_classification_column": true,
+        "add_report_text_column": false,
+        "add_raw_change": true,
+        "summary": "atlas",
+        "split_hgvs": true,
+        "merge_vcfs": false,
+        "add_auto_filter": true,
+        "freeze_column": "I2",
+        "lock_sheet": false,
+        "m_codes": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-J2Gxb9j49q6yzjB933Xj36jB"
+          }
+        },
+        "sort_by": "CSQ_SYMBOL:True",
+        "acmg": 0
+      },
+      "output_dirs": {
+        "app-J8kvz9Q40ZP1v2Q7KV7fy1qG": "/OUT-FOLDER/APP-NAME"
+      }
+    }
+  }
+}
