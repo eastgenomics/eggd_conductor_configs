@@ -2,10 +2,11 @@
   "name": "Config for Twist CGP Solid Cancer assay",
   "assay": "CGP",
   "assay_code": "-10083|-10084|-10085|-10086",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "details": "Includes sentieon-bwa, main Atlas workflow (small_variants), MSI + TMB workflow, eggd_generate_variant_workbook, eggd_fastqc and multiQC",
   "changelog": {
-    "v1.0.0": "Initial working version"
+    "v1.0.0": "Initial working version",
+    "v1.0.1": "Update multiQC config, msi_tmb_workflow to v1.3.0 and add eggd_pyTMB annotation_yaml input"
   },
   "demultiplex": true,
   "demultiplex_config": {
