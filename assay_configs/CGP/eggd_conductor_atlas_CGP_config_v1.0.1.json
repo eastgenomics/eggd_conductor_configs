@@ -342,8 +342,8 @@
         "stage-vcf_normaliser": "/OUT-FOLDER/STAGE-NAME"
       }
     },
-    "workflow-JFyj2F04G48qKF1YFZ2VXy2f": {
-      "name": "msi_tmb_workflow_v1.2.0",
+    "workflow-JGkgjZj44GK3q1gpx6J15qbv": {
+      "name": "msi_tmb_workflow_v1.3.0",
       "details": "MSI + TMB atlas workflow",
       "url": "https://github.com/eastgenomics/eggd_msi_tmb_workflow",
       "analysis": "analysis_4",
@@ -382,7 +382,13 @@
         "stage-eggd_pyTMB.bed": {
           "$dnanexus_link": {
             "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-            "id": "file-JFF0FB0431P3z0x5Y129vYk0"
+            "id": "file-JGb68zj4Gppf32y3xYyvK4Qj"
+          }
+        },
+        "stage-eggd_pyTMB.annotation_yaml": {
+          "$dnanexus_link": {
+            "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
+            "id": "file-JGbJkJQ42yPfqxkY6b6k0y62"
           }
         },
         "stage-eggd_pyTMB.min_coverage": 250,
@@ -417,7 +423,6 @@
         "stage-eggd_pyTMB.min_depth": 50,
         "stage-eggd_pyTMB.min_alt_depth": 2,
         "stage-eggd_pyTMB.min_mapquality": 50,
-        "stage-eggd_pyTMB.vcf_yaml": "tnhaplotyper2",
         "stage-eggd_msipro_score.min_coverage": 20
       },
       "output_dirs": {
