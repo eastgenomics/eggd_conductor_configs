@@ -2,11 +2,12 @@
     "name": "Config for Eunomia pipeline with RES assay",
     "assay": "RES",
     "assay_code": "-10087|-10088|-10089|-10090",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "details": "Includes main Eunomia workflow, eggd_fastqc and multiQC",
     "changelog": {
         "v1.0.0": "Initial release of assay config",
-        "v1.0.1": "Replaced PCAN assay codes with RES test codes. Updated eunomia_workflow to v2.1.0, RES MultiQC config to v1.0.0 and eggd_fusion_workbook to v1.2.1."
+        "v1.0.1": "Replaced PCAN assay codes with RES test codes. Updated eunomia_workflow to v2.1.0, RES MultiQC config to v1.0.0 and eggd_fusion_workbook to v1.2.1.",
+        "v1.0.2": "Replace stage-rnaseqc.bed input file id with twist_rna_exome_target_regions_hg38_annotated.bed file id"
     },
     "demultiplex": true,
     "demultiplex_config": {
@@ -72,7 +73,7 @@
                     "$dnanexus_link": "file-GJfX12j41p4GY5K3PY65VFjj"
                 },
                 "stage-rnaseqc.bed": {
-                    "$dnanexus_link": "file-Gp8Xxv842QQqKY9Z5938xQP0"
+                    "$dnanexus_link": "file-JGkvvv04pGZBZpy5jxq5v2z8"
                 },
                 "stage-picard.fasta_index": {
                     "$dnanexus_link": "file-GJfX12j41p4GY5K3PY65VFjj"
